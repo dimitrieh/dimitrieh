@@ -48,7 +48,11 @@ jobs:
 
       - name: Website has the same files
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: for f in keys.txt keys.txt.minisig2 minisign.pub; do curl -fsSL "https://dimitr.ie/$f" | cmp - "$f" || exit 1; echo "same: $f"; done
+        run: |
+          for f in keys.txt keys.txt.minisig2 minisign.pub; do
+            curl -fsSL "https://dimitr.ie/$f" | cmp - "$f" || exit 1
+            echo "same: $f"
+          done
 
       - name: Open an issue if the weekly check failed
         if: failure() && github.event_name == 'schedule'
