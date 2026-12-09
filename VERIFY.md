@@ -16,6 +16,7 @@ The key is on my accounts:
 | <img src="icons/bluesky.svg" width="16"> | [@dimitr.ie](https://bsky.app/profile/dimitr.ie) | pinned post |
 | <img src="icons/mastodon.svg" width="16"> | [@dimitrieh@mastodon.social](https://mastodon.social/@dimitrieh) | pinned post |
 | <img src="icons/hackernews.svg" width="16"> | [dimitrieh](https://news.ycombinator.com/user?id=dimitrieh) | profile "about" |
+| <img src="icons/dns.svg" width="16"> | DNS of dimitr.ie | TXT record on `_key.dimitr.ie` |
 | <img src="icons/linkedin.svg" width="16"> | [in/dimitrieh](https://www.linkedin.com/in/dimitrieh/) | named in [keys.txt](keys.txt) |
 
 ### In your browser
@@ -42,6 +43,7 @@ has GitHub https://raw.githubusercontent.com/dimitrieh/dimitrieh/main/keys.txt
 has Bluesky "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=did:plc:wrpgeugoqqoqje2umqig2kvb&includePins=true&limit=1"
 has Mastodon "https://mastodon.social/api/v1/accounts/113527207510557398/statuses?pinned=true"
 has "Hacker News" https://hacker-news.firebaseio.com/v0/user/dimitrieh.json
+has "DNS of dimitr.ie" "https://dns.google/resolve?name=_key.dimitr.ie&type=TXT"
 ```
 
 **2. Is keys.txt signed with this key, and unchanged?**

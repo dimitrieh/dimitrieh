@@ -73,6 +73,7 @@ has GitHub https://raw.githubusercontent.com/dimitrieh/dimitrieh/main/keys.txt
 has Bluesky "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=did:plc:wrpgeugoqqoqje2umqig2kvb&includePins=true&limit=1"
 has Mastodon "https://mastodon.social/api/v1/accounts/113527207510557398/statuses?pinned=true"
 has "Hacker News" https://hacker-news.firebaseio.com/v0/user/dimitrieh.json
+has "DNS of dimitr.ie" "https://dns.google/resolve?name=_key.dimitr.ie&type=TXT"
 EOF
 
 step "Is keys.txt signed with this key, and unchanged?" "Downloads keys.txt and its signature from my website and checks them with the key. If minisign says verified, I made the file and it is unchanged." <<'EOF'
