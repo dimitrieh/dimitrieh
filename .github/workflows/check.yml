@@ -1,5 +1,5 @@
 # Checks my keys.
-#   On every push: README matches verify.sh, keys.txt is signed, the latest commit is signed with the commit key.
+#   On every push: VERIFY.md matches verify.sh, keys.txt is signed, the latest commit is signed with the commit key.
 #   Every Monday (and by hand): runs verify.sh against all my live accounts, checks the website copy
 #   is identical, and opens an issue if anything fails.
 name: Check keys
@@ -24,8 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: README matches verify.sh
-        run: sh .github/readme-matches-verify.sh
+      - name: VERIFY.md matches verify.sh
+        run: sh .github/verify-md-matches-verify-sh.sh
 
       - name: Get minisign 2.0.1
         run: |

@@ -1,8 +1,8 @@
 #!/bin/sh
 # verify.sh: checks that my public key really belongs to me (github.com/dimitrieh).
 #
-# The four checks below are in README.md too, word for word, so you can also run them by hand.
-# CI fails if README.md and this file ever differ (.github/readme-matches-verify.sh).
+# The four checks below are in VERIFY.md too, word for word, so you can also run them by hand.
+# CI fails if VERIFY.md and this file ever differ (.github/verify-md-matches-verify-sh.sh).
 #
 # Run it with:  sh verify.sh
 # Needs curl, git 2.34+ and ssh-keygen (OpenSSH 8.2+). On Linux it fetches minisign 2.0.1 itself.
@@ -93,7 +93,7 @@ has GitHub https://api.github.com/users/dimitrieh/ssh_signing_keys
 has GitLab https://gitlab.com/api/v4/users/489558/keys
 EOF
 
-step "Is the latest change to this page signed with that commit key?" "Downloads this repository and checks that its latest change holds the same keys.txt and is signed with the commit key." <<'EOF'
+step "Is the latest change to this repository signed with that commit key?" "Downloads this repository and checks that its latest change holds the same keys.txt and is signed with the commit key." <<'EOF'
 echo "hi@dimitr.ie $(grep '^ssh-ed25519' keys.txt)" > allowed_signers
 git clone -q --branch main https://github.com/dimitrieh/dimitrieh repo
 [ "$(git -C repo rev-parse HEAD:keys.txt)" = "$(git hash-object keys.txt)" ] && echo "same keys.txt" || echo "MISSING: this keys.txt is not in the latest change"
