@@ -1,0 +1,57 @@
+# Checks my keys.
+#   On every push: README matches verify.sh, keys.txt is signed, the latest commit is signed with the commit key.
+#   Every Monday (and by hand): runs verify.sh against all my live accounts, checks the website copy
+#   is identical, and opens an issue if anything fails.
+name: Check keys
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  KEY: U0zXgkwit6qWzRpypCFDobB7FYJGx3HBHlEk27BhyWImP2derIWHTF2f
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: README matches verify.sh
+        run: sh .github/readme-matches-verify.sh
+
+      - name: Get minisign 2.0.1
+        run: |
+          curl -fsSLO https://github.com/jedisct1/minisign/releases/download/2.0.1/minisign-2.0.1-linux.tar.gz
+          echo "a6e6f0eb5affcd13b730fcd04acc0537c9260ef03eee0b510af2c35255c4273d  minisign-2.0.1-linux.tar.gz" | sha256sum -c
+          tar -xzf minisign-2.0.1-linux.tar.gz 2>/dev/null
+          echo "$PWD/minisign-linux/x86_64" >> "$GITHUB_PATH"
+
+      - name: keys.txt is signed with my key
+        run: minisign -V -P "$KEY" -m keys.txt -x keys.txt.minisig2
+
+      - name: Latest commit is signed with the commit key from keys.txt
+        run: |
+          echo "hi@dimitr.ie $(grep '^ssh-ed25519' keys.txt)" > "$RUNNER_TEMP/allowed_signers"
+          git -c gpg.ssh.allowedSignersFile="$RUNNER_TEMP/allowed_signers" verify-commit HEAD 2>&1 | tee /dev/stderr | grep -q 'Good "git" signature for hi@dimitr.ie'
+
+      - name: All live accounts (verify.sh)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: sh verify.sh
+
+      - name: Website has the same files
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: for f in keys.txt keys.txt.minisig2 minisign.pub; do curl -fsSL "https://dimitr.ie/$f" | cmp - "$f" || exit 1; echo "same: $f"; done
+
+      - name: Open an issue if the weekly check failed
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --repo "$GITHUB_REPOSITORY" --title "Weekly key check failed" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

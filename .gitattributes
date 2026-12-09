@@ -1,0 +1,2 @@
+# Signed files must stay byte-for-byte as signed: git must never convert line endings.
+* -text

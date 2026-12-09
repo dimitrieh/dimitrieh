@@ -1,0 +1,19 @@
+dimitrieh: my keys and accounts
+Last updated 2026-12-09. Signed with the minisign key below (keys.txt.minisig2).
+
+minisign key, post-quantum (SLH-DSA), ID CD96AAB7224C82D7
+Signs this file and anything else I publish.
+U0zXgkwit6qWzRpypCFDobB7FYJGx3HBHlEk27BhyWImP2derIWHTF2f
+
+SSH signing key, SHA256:hZVt8CopDMhadH1WU8PyQFzqHJQFEJ2OYXleytYPmSE
+Signs my git commits as hi@dimitr.ie on GitHub, GitLab and my own git server.
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP9leGDuQsxGAZLsn3Q+FS4cStrdV02LXZF6v+bLYYzA
+
+Accounts
+https://dimitr.ie
+https://github.com/dimitrieh
+https://gitlab.com/dimitrieh
+https://bsky.app/profile/dimitr.ie
+https://mastodon.social/@dimitrieh
+https://news.ycombinator.com/user?id=dimitrieh
+https://www.linkedin.com/in/dimitrieh/
