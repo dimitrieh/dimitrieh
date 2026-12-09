@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Weekly check of pay.dimitr.ie against its signed payment-details.txt",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

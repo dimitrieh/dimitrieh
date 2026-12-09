@@ -1,7 +1,8 @@
 # Checks my keys.
 #   On every push: VERIFY.md matches verify.sh, keys.txt is signed, the latest commit is signed with the commit key.
 #   Every Monday (and by hand): runs verify.sh against all my live accounts, checks the website copy
-#   is identical, and opens an issue if anything fails.
+#   is identical, opens every pay.dimitr.ie payment page like a visitor and compares it with its
+#   signed payment-details.txt (.github/pay-check), and opens an issue if anything fails.
 name: Check keys
 
 on:
@@ -53,6 +54,16 @@ jobs:
             curl -fsSL "https://dimitr.ie/$f" | cmp - "$f" || exit 1
             echo "same: $f"
           done
+
+      - name: pay.dimitr.ie shows only its signed payment details
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: .github/pay-check
+        run: |
+          curl -fsSL -O https://pay.dimitr.ie/payment-details.txt -O https://pay.dimitr.ie/payment-details.txt.minisig2
+          minisign -V -P "$KEY" -m payment-details.txt -x payment-details.txt.minisig2
+          sudo apt-get update -qq && sudo apt-get install -y -qq zbar-tools > /dev/null
+          npm ci --ignore-scripts --no-audit --no-fund
+          node check.mjs payment-details.txt
 
       - name: Open an issue if the weekly check failed
         if: failure() && github.event_name == 'schedule'
