@@ -10,7 +10,7 @@ The key is on my accounts:
 
 | | Account | Where to check |
 |---|---|---|
-| <img src="icons/website.svg" width="16"> | [dimitr.ie](https://dimitr.ie) | [dimitr.ie/keys.txt](https://dimitr.ie/keys.txt) |
+| <img src="icons/website.png" width="16"> | [dimitr.ie](https://dimitr.ie) | [dimitr.ie/keys.txt](https://dimitr.ie/keys.txt) |
 | <img src="icons/github.svg" width="16"> | [github.com/dimitrieh](https://github.com/dimitrieh) | [keys.txt](keys.txt) in this repository |
 | <img src="icons/gitlab.svg" width="16"> | [gitlab.com/dimitrieh](https://gitlab.com/dimitrieh) | my commit key (check 3) |
 | <img src="icons/bluesky.svg" width="16"> | [@dimitr.ie](https://bsky.app/profile/dimitr.ie) | pinned post |
