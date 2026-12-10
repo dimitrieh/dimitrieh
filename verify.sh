@@ -1,7 +1,7 @@
 #!/bin/sh
 # verify.sh: checks that my public key really belongs to me (github.com/dimitrieh).
 #
-# The four checks below are in VERIFY.md too, word for word, so you can also run them by hand.
+# The five checks below are in VERIFY.md too, word for word, so you can also run them by hand.
 # CI fails if VERIFY.md and this file ever differ (.github/verify-md-matches-verify-sh.sh).
 #
 # Run it with:  sh verify.sh
@@ -83,8 +83,16 @@ minisign -V -P U0zXgkwit6qWzRpypCFDobB7FYJGx3HBHlEk27BhyWImP2derIWHTF2f -m keys.
 EOF
 [ "$ok" = 1 ] || skip="needs the keys.txt that check 2 could not confirm"
 
-step "Do GitHub and GitLab show the commit key from keys.txt?" "Takes my commit key from keys.txt and asks GitHub and GitLab whether my accounts use it." <<'EOF'
-KEY=$(grep '^ssh-ed25519' keys.txt | cut -d' ' -f2)
+step "Was keys.txt signed in the last 13 months?" "Reads the signing date from the signature that check 2 confirmed. I re-sign keys.txt every year, so an older copy may be out of date." <<'EOF'
+signed=$(sed -n 's/^trusted comment: timestamp:\([0-9]*\).*/\1/p' keys.txt.minisig2)
+days=$(( ($(date +%s) - ${signed:?no date}) / 86400 ))
+echo "signed $days days ago"
+[ "$days" -le 365 ] || echo "note: more than a year ago, I should re-sign it soon"
+[ "$days" -le 395 ] || echo "MISSING: signed more than 13 months ago, so it may be out of date"
+EOF
+
+step "Do GitHub and GitLab show the commit key from keys.txt?" "Takes my commit key from keys.txt (there must be exactly one) and asks GitHub and GitLab whether my accounts use it." <<'EOF'
+KEY=$(awk '/^(ssh|ecdsa|sk)-/ { n++; k = $2 } END { if (n == 1) print k }' keys.txt)
 has() {
   if p=$(curl -fsL "$2"); then
     printf '%s' "$p" | grep -qF "${KEY:?no key}" && echo "found on $1" || echo "MISSING on $1"
@@ -95,7 +103,8 @@ has GitLab https://gitlab.com/api/v4/users/489558/keys
 EOF
 
 step "Is the latest change to this repository signed with that commit key?" "Downloads this repository and checks that its latest change holds the same keys.txt and is signed with the commit key." <<'EOF'
-echo "hi@dimitr.ie $(grep '^ssh-ed25519' keys.txt)" > allowed_signers
+KEY=$(awk '/^(ssh|ecdsa|sk)-/ { n++; k = $1 " " $2 } END { if (n == 1) print k }' keys.txt)
+echo "hi@dimitr.ie ${KEY:?no key}" > allowed_signers
 git clone -q --branch main https://github.com/dimitrieh/dimitrieh repo
 [ "$(git -C repo rev-parse HEAD:keys.txt)" = "$(git hash-object keys.txt)" ] && echo "same keys.txt" || echo "MISSING: this keys.txt is not in the latest change"
 git -C repo -c gpg.ssh.allowedSignersFile="$PWD/allowed_signers" verify-commit HEAD 2>&1 | grep 'Good "git" signature for hi@dimitr.ie' || echo "MISSING: no good signature from the commit key"
@@ -103,7 +112,7 @@ EOF
 
 echo
 if [ "$failed" -eq 0 ]; then
-  printf '%s✓ All %s checks passed: the key is on my accounts, it signed keys.txt, and keys.txt names the key that signs my commits.%s\n' "$g" "$total" "$n"
+  printf '%s✓ All %s checks passed: the key is on my accounts, it signed keys.txt this year, and keys.txt names the key that signs my commits.%s\n' "$g" "$total" "$n"
 else
   printf '%s✗ %s of %s checks failed or could not finish. Do not rely on this key until they all pass.%s\n' "$r" "$failed" "$total" "$n"
   exit 1

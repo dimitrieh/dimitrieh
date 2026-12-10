@@ -1,5 +1,7 @@
 # Checks my keys.
-#   On every push: VERIFY.md matches verify.sh, keys.txt is signed, the latest commit is signed with the commit key.
+#   On every push: VERIFY.md matches verify.sh, keys.txt is signed and less than 11 months old (so the
+#   weekly run opens an issue a month before visitors see it as out of date), the latest commit is
+#   signed with the commit key.
 #   Every Monday (and by hand): runs verify.sh against all my live accounts, checks the website copy
 #   is identical, opens every pay.dimitr.ie payment page like a visitor and compares it with its
 #   signed payment-details.txt (.github/pay-check), and opens an issue if anything fails.
@@ -38,9 +40,17 @@ jobs:
       - name: keys.txt is signed with my key
         run: minisign -V -P "$KEY" -m keys.txt -x keys.txt.minisig2
 
+      - name: keys.txt was signed in the last 11 months
+        run: |
+          signed=$(sed -n 's/^trusted comment: timestamp:\([0-9]*\).*/\1/p' keys.txt.minisig2)
+          days=$(( ($(date +%s) - ${signed:?no date}) / 86400 ))
+          echo "keys.txt was signed $days days ago"
+          [ "$days" -le 335 ] || { echo "::error::keys.txt was signed $days days ago. Re-sign it with: publish-keys --renew"; exit 1; }
+
       - name: Latest commit is signed with the commit key from keys.txt
         run: |
-          echo "hi@dimitr.ie $(grep '^ssh-ed25519' keys.txt)" > "$RUNNER_TEMP/allowed_signers"
+          KEY=$(awk '/^(ssh|ecdsa|sk)-/ { n++; k = $1 " " $2 } END { if (n == 1) print k }' keys.txt)
+          echo "hi@dimitr.ie ${KEY:?keys.txt must list exactly one commit key}" > "$RUNNER_TEMP/allowed_signers"
           git -c gpg.ssh.allowedSignersFile="$RUNNER_TEMP/allowed_signers" verify-commit HEAD 2>&1 | tee /dev/stderr | grep -q 'Good "git" signature for hi@dimitr.ie'
 
       - name: All live accounts (verify.sh)

@@ -12,7 +12,7 @@ The key is on my accounts:
 |---|---|---|
 | <img src="icons/website.png" width="16"> | [dimitr.ie](https://dimitr.ie) | [dimitr.ie/keys.txt](https://dimitr.ie/keys.txt) |
 | <img src="icons/github.svg" width="16"> | [github.com/dimitrieh](https://github.com/dimitrieh) | [keys.txt](keys.txt) in this repository |
-| <img src="icons/gitlab.svg" width="16"> | [gitlab.com/dimitrieh](https://gitlab.com/dimitrieh) | my commit key (check 3) |
+| <img src="icons/gitlab.svg" width="16"> | [gitlab.com/dimitrieh](https://gitlab.com/dimitrieh) | my commit key (check 4) |
 | <img src="icons/bluesky.svg" width="16"> | [@dimitr.ie](https://bsky.app/profile/dimitr.ie) | pinned post |
 | <img src="icons/mastodon.svg" width="16"> | [@dimitrieh@mastodon.social](https://mastodon.social/@dimitrieh) | pinned post |
 | <img src="icons/hackernews.svg" width="16"> | [dimitrieh](https://news.ycombinator.com/user?id=dimitrieh) | profile "about" |
@@ -56,12 +56,24 @@ curl -fsSL -O https://dimitr.ie/keys.txt -O https://dimitr.ie/keys.txt.minisig2
 minisign -V -P U0zXgkwit6qWzRpypCFDobB7FYJGx3HBHlEk27BhyWImP2derIWHTF2f -m keys.txt -x keys.txt.minisig2
 ```
 
-**3. Do GitHub and GitLab show the commit key from keys.txt?**
+**3. Was keys.txt signed in the last 13 months?**
 
-Takes my commit key from keys.txt and asks GitHub and GitLab whether my accounts use it.
+Reads the signing date from the signature that check 2 confirmed. I re-sign keys.txt every year, so an older copy may be out of date.
 
 ```sh
-KEY=$(grep '^ssh-ed25519' keys.txt | cut -d' ' -f2)
+signed=$(sed -n 's/^trusted comment: timestamp:\([0-9]*\).*/\1/p' keys.txt.minisig2)
+days=$(( ($(date +%s) - ${signed:?no date}) / 86400 ))
+echo "signed $days days ago"
+[ "$days" -le 365 ] || echo "note: more than a year ago, I should re-sign it soon"
+[ "$days" -le 395 ] || echo "MISSING: signed more than 13 months ago, so it may be out of date"
+```
+
+**4. Do GitHub and GitLab show the commit key from keys.txt?**
+
+Takes my commit key from keys.txt (there must be exactly one) and asks GitHub and GitLab whether my accounts use it.
+
+```sh
+KEY=$(awk '/^(ssh|ecdsa|sk)-/ { n++; k = $2 } END { if (n == 1) print k }' keys.txt)
 has() {
   if p=$(curl -fsL "$2"); then
     printf '%s' "$p" | grep -qF "${KEY:?no key}" && echo "found on $1" || echo "MISSING on $1"
@@ -71,12 +83,13 @@ has GitHub https://api.github.com/users/dimitrieh/ssh_signing_keys
 has GitLab https://gitlab.com/api/v4/users/489558/keys
 ```
 
-**4. Is the latest change to this repository signed with that commit key?**
+**5. Is the latest change to this repository signed with that commit key?**
 
 Downloads this repository and checks that its latest change holds the same keys.txt and is signed with the commit key.
 
 ```sh
-echo "hi@dimitr.ie $(grep '^ssh-ed25519' keys.txt)" > allowed_signers
+KEY=$(awk '/^(ssh|ecdsa|sk)-/ { n++; k = $1 " " $2 } END { if (n == 1) print k }' keys.txt)
+echo "hi@dimitr.ie ${KEY:?no key}" > allowed_signers
 git clone -q --branch main https://github.com/dimitrieh/dimitrieh repo
 [ "$(git -C repo rev-parse HEAD:keys.txt)" = "$(git hash-object keys.txt)" ] && echo "same keys.txt" || echo "MISSING: this keys.txt is not in the latest change"
 git -C repo -c gpg.ssh.allowedSignersFile="$PWD/allowed_signers" verify-commit HEAD 2>&1 | grep 'Good "git" signature for hi@dimitr.ie' || echo "MISSING: no good signature from the commit key"
