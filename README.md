@@ -7,3 +7,12 @@ U0zXgkwit6qWzRpypCFDobB7FYJGx3HBHlEk27BhyWImP2derIWHTF2f
 ```
 
 [How to check that this key is mine →](VERIFY.md)
+
+## Send me a file only I can open
+
+[keys.txt](keys.txt), signed with the key above, also lists my encryption key. Encrypt the file with [age](https://age-encryption.org) 1.3 or newer, then send me FILE.age any way you like:
+
+```sh
+grep '^age1pq1' keys.txt > dimitrie.txt
+age -R dimitrie.txt -o FILE.age FILE
+```
