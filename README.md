@@ -1,3 +1,5 @@
+More about me and my work at [dimitr.ie](https://dimitr.ie). Below: how to check files from me, and how to send me encrypted ones.
+
 ## My public key
 
 Files I publish come with a signature: a small extra file that only I can make. With the key below, anyone can check that a file came from me and hasn't been changed.
